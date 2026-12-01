@@ -55,13 +55,13 @@ footer{background:#080808;color:#aaa;padding:24px 0;font-size:12px}.foot{display
 <div class="preview-top"><span>PRÉ-VISUALIZAÇÃO</span><span id="sideLabel">FRENTE</span></div>
 <div class="shirt-stage">
 <svg class="shirt" viewBox="0 0 420 430" role="img" aria-label="Prévia ilustrativa de camiseta tradicional">
-<path id="shirtBody" class="shirt-fill" d="M132 45 L166 27 Q210 65 254 27 L288 45 L380 116 L334 181 L292 150 L292 395 L128 395 L128 150 L86 181 L40 116 Z" fill="#171717" stroke="#777" stroke-width="2" stroke-linejoin="round"/>
+<defs><clipPath id="shirtClip"><path id="shirtClipShape" d="M132 45 L166 27 Q210 65 254 27 L288 45 L380 116 L334 181 L292 150 L292 395 L128 395 L128 150 L86 181 L40 116 Z"/></clipPath></defs>\n<path id="shirtBody" class="shirt-fill" d="M132 45 L166 27 Q210 65 254 27 L288 45 L380 116 L334 181 L292 150 L292 395 L128 395 L128 150 L86 181 L40 116 Z" fill="#171717" stroke="#777" stroke-width="2" stroke-linejoin="round"/>
 <path id="shirtCollar" d="M166 27 Q210 89 254 27" fill="none" stroke="#888" stroke-width="5"/>
 <path id="shirtSeams" d="M128 150 L128 395 M292 150 L292 395" stroke="#ffffff" opacity=".12" stroke-width="2"/>
 <g id="printLayer" class="print-layer">
 <text id="previewText" class="print-text" x="210" y="200" font-size="28" fill="#fff">YZY</text>
 <image id="uploadedArt" x="150" y="150" width="120" height="120" preserveAspectRatio="xMidYMid meet" style="display:none"/>
-</g><g id="drawingLayer"></g></svg>
+</g><g id="drawingLayer" clip-path="url(#shirtClip)"></g></svg>
 </div>
 <div class="tabs"><button class="active" id="frontBtn" type="button">Frente</button><button id="backBtn" type="button">Costas</button></div>
 <p class="hint">A visualização mostra uma representação simples da camiseta. Cores e posicionamento finais serão validados pela YZY antes da produção.</p>
@@ -95,7 +95,7 @@ footer{background:#080808;color:#aaa;padding:24px 0;font-size:12px}.foot{display
 <div class="field"><label for="imageX">Posição horizontal da imagem</label><input id="imageX" type="range" min="80" max="300" value="150"><span class="hint">Mova a imagem para a esquerda ou direita.</span></div>
 <div class="field"><label for="imageY">Posição vertical da imagem</label><input id="imageY" type="range" min="70" max="340" value="150"><span class="hint">Mova a imagem para cima ou para baixo.</span></div>
 <div class="field"><label for="imageSize">Tamanho da imagem</label><input id="imageSize" type="range" min="30" max="220" value="120"><span class="hint" id="imageSizeLabel">Tamanho: 120 px. A imagem mantém suas proporções.</span></div>
-<div class="field"><span class="field-title">6. Desenho livre — caneta/lápis</span><button class="btn light" type="button" id="drawToggle">Ativar desenho</button><div class="draw-controls"><input id="drawColor" type="color" value="#ffffff" aria-label="Cor do desenho" style="height:44px;padding:4px"><span class="hint">Escolha a cor do traço.</span></div><span class="hint">Espessura do traço</span><div class="draw-thickness"><button type="button" data-thickness="2">Fina</button><button class="active" type="button" data-thickness="5">Média</button><button type="button" data-thickness="9">Grossa</button><button type="button" data-thickness="15">Extra</button></div><button class="btn light" type="button" id="clearDrawing">Apagar desenhos</button><span class="hint" id="drawStatus">Ative o desenho e arraste o mouse ou o dedo sobre a camiseta.</span></div>
+<div class="field"><span class="field-title">6. Desenho livre — caneta/lápis</span><button class="btn light" type="button" id="drawToggle">Ativar desenho</button><div class="draw-controls"><input id="drawColor" type="color" value="#ffffff" aria-label="Cor do desenho" style="height:44px;padding:4px"><span class="hint">Escolha a cor do traço.</span></div><span class="hint">Espessura do traço</span><div class="draw-thickness"><button type="button" data-thickness="2">Fina</button><button class="active" type="button" data-thickness="5">Média</button><button type="button" data-thickness="9">Grossa</button><button type="button" data-thickness="15">Extra</button></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn light" type="button" id="eraserToggle">Borracha</button><button class="btn light" type="button" id="clearDrawing">Apagar desenhos</button></div><span class="hint" id="drawStatus">Ative o desenho e arraste o mouse ou o dedo sobre a camiseta.</span></div>
 <div class="field"><span class="field-title">7. Tamanho e quantidade</span><div class="inline"><select id="size"><option value="">Selecione o tamanho</option><option>PP</option><option>P</option><option>M</option><option>G</option><option>GG</option><option>EXG</option></select><input id="qty" type="number" min="1" max="100" value="1" aria-label="Quantidade"></div></div>
 <div class="field"><button class="btn light" type="button" id="downloadPreviewBtn">Baixar prévia da camiseta em PNG</button><span class="hint">Gera uma imagem em alta resolução do lado que estiver selecionado na prévia (frente ou costas).</span></div>
 <div class="field"><button class="btn" type="button" id="orderBtn">Gerar imagem e enviar pedido pelo WhatsApp</button><span class="hint" id="status" aria-live="polite">A imagem PNG será baixada no seu computador. Depois, anexe esse arquivo à conversa do WhatsApp para a equipe YZY visualizar sua criação.</span></div>
@@ -142,6 +142,7 @@ document.getElementById('model').addEventListener('change',e=>{
  selectedModel=e.target.value;
  const isTank=selectedModel==='Regata';
  shirtBody.setAttribute('d',isTank?tankShape:traditionalShape);
+ document.getElementById('shirtClipShape').setAttribute('d',isTank?tankShape:traditionalShape);
  document.getElementById('shirtCollar').setAttribute('d',isTank?'M178 35 Q181 76 210 76 Q239 76 242 35':'M166 27 Q210 89 254 27');
  document.getElementById('shirtCollar').setAttribute('stroke-width',isTank?'4':'5');
  document.getElementById('shirtSeams').setAttribute('d',isTank?'M138 160 L138 395 M282 160 L282 395':'M128 150 L128 395 M292 150 L292 395');
@@ -311,8 +312,9 @@ document.getElementById('imageUpload').addEventListener('change',e=>{
  reader.readAsDataURL(file);
 });
 
-// Ferramenta de desenho livre sobre a camiseta.
+// Ferramenta de desenho limitada à silhueta da camiseta, com borracha.
 const drawingLayer=document.getElementById('drawingLayer');
+let drawingTool='pen';
 function renderDrawing(){
  drawingLayer.replaceChildren();
  drawingData.forEach(item=>{
@@ -326,10 +328,21 @@ function setDrawingMode(enabled){
  drawingEnabled=enabled;
  document.getElementById('drawToggle').textContent=enabled?'Desativar desenho':'Ativar desenho';
  document.getElementById('drawToggle').classList.toggle('dark',enabled);
- document.getElementById('drawStatus').textContent=enabled?'Modo desenho ativo: arraste sobre a peça para desenhar.':'Modo desenho desativado.';
- shirtSvg.style.cursor=enabled?'crosshair':'default';
+ document.getElementById('drawStatus').textContent=enabled
+  ?(drawingTool==='eraser'?'Borracha ativa: arraste sobre os traços para apagá-los.':'Caneta ativa: desenhe somente dentro da camiseta.')
+  :'Ative o desenho ou a borracha e arraste sobre a camiseta.';
+ shirtSvg.style.cursor=enabled?(drawingTool==='eraser'?'cell':'crosshair'):'default';
+}
+function setDrawingTool(tool){
+ drawingTool=tool;
+ const eraserButton=document.getElementById('eraserToggle');
+ eraserButton.classList.toggle('dark',tool==='eraser');
+ eraserButton.textContent=tool==='eraser'?'Borracha ativa':'Borracha';
+ if(tool==='eraser')setDrawingMode(true);
+ else if(drawingEnabled)setDrawingMode(true);
 }
 document.getElementById('drawToggle').addEventListener('click',()=>setDrawingMode(!drawingEnabled));
+document.getElementById('eraserToggle').addEventListener('click',()=>setDrawingTool(drawingTool==='eraser'?'pen':'eraser'));
 document.getElementById('drawColor').addEventListener('input',e=>{drawingColor=e.target.value;});
 document.querySelectorAll('[data-thickness]').forEach(button=>button.addEventListener('click',()=>{
  drawingThickness=Number(button.dataset.thickness);
@@ -337,16 +350,63 @@ document.querySelectorAll('[data-thickness]').forEach(button=>button.addEventLis
 }));
 document.getElementById('clearDrawing').addEventListener('click',()=>{drawingData=[];renderDrawing();});
 let drawingNow=false;
+function pointToSegmentDistance(px,py,x1,y1,x2,y2){
+ const dx=x2-x1,dy=y2-y1,len2=dx*dx+dy*dy;
+ if(!len2)return Math.hypot(px-x1,py-y1);
+ const t=Math.max(0,Math.min(1,((px-x1)*dx+(py-y1)*dy)/len2));
+ return Math.hypot(px-(x1+t*dx),py-(y1+t*dy));
+}
+function eraseAt(pt){
+ const radius=12;
+ const kept=[];
+ drawingData.forEach(item=>{
+  // Converte o caminho M/L em segmentos e remove somente os trechos tocados pela borracha.
+  const matches=[...item.d.matchAll(/[ML]\s*(-?[\d.]+)[ ,]+(-?[\d.]+)/g)];
+  const pts=matches.map(m=>({x:Number(m[1]),y:Number(m[2])}));
+  if(!pts.length)return;
+  if(pts.length===1){
+   if(Math.hypot(pts[0].x-pt.x,pts[0].y-pt.y)>radius)kept.push(item);
+   return;
+  }
+  let fragment=[];
+  const flush=()=>{
+   if(fragment.length){
+    const d='M '+fragment.map(p=>p.x.toFixed(1)+' '+p.y.toFixed(1)).join(' L ');
+    kept.push({...item,d});
+    fragment=[];
+   }
+  };
+  for(let i=1;i<pts.length;i++){
+   const a=pts[i-1],b=pts[i];
+   if(pointToSegmentDistance(pt.x,pt.y,a.x,a.y,b.x,b.y)<=radius){
+    flush();
+   }else{
+    if(!fragment.length)fragment.push(a);
+    fragment.push(b);
+   }
+  }
+  flush();
+ });
+ drawingData=kept;
+ renderDrawing();
+}
 shirtSvg.addEventListener('pointerdown',e=>{
  if(!drawingEnabled)return;
  drawingNow=true;shirtSvg.setPointerCapture(e.pointerId);e.preventDefault();
  const pt=svgPointFromEvent(e);
+ if(drawingTool==='eraser'){eraseAt(pt);return;}
+ // Não inicia um traço fora do corpo da peça.
+ const localPoint=new DOMPoint(pt.x,pt.y);
+ if(!shirtBody.isPointInFill(localPoint)){drawingNow=false;return;}
  drawingData.push({d:`M ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`,color:drawingColor,width:drawingThickness});
  renderDrawing();
 });
 shirtSvg.addEventListener('pointermove',e=>{
  if(!drawingEnabled||!drawingNow)return;
- const pt=svgPointFromEvent(e);const item=drawingData[drawingData.length-1];
+ const pt=svgPointFromEvent(e);
+ if(drawingTool==='eraser'){eraseAt(pt);return;}
+ const item=drawingData[drawingData.length-1];
+ if(!item)return;
  item.d+=` L ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`;renderDrawing();
 });
 function stopDrawing(){drawingNow=false;}
