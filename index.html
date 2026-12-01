@@ -20,7 +20,7 @@ section{padding:72px 0}.section-head{margin-bottom:26px}.section-head h2{font-si
 .preview-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:12px;font-weight:800}
 .shirt-stage{min-height:380px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .shirt{width:min(100%,410px);height:auto;filter:drop-shadow(0 12px 12px #0002)}
-.shirt-fill{transition:fill .15s}.print-layer{pointer-events:none}#previewText{pointer-events:all;cursor:move;touch-action:none;user-select:none}#uploadedArt{pointer-events:all;cursor:move;touch-action:none}
+.shirt-fill{transition:fill .15s}.print-layer{pointer-events:none}#previewText{pointer-events:all;cursor:move;touch-action:none;user-select:none}#uploadedArt{pointer-events:all;cursor:move;touch-action:none}#drawingLayer{pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round}.draw-controls{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center}.draw-thickness{display:flex;gap:7px;flex-wrap:wrap}.draw-thickness button{border:1px solid #ccc;background:#fff;border-radius:6px;padding:8px 12px;cursor:pointer;font-weight:800}.draw-thickness button.active{background:#111;color:#fff;border-color:#111}
 .print-text{font-family:Arial,sans-serif;font-weight:900;text-anchor:middle;dominant-baseline:middle}
 .controls{background:#fff;border-radius:12px;padding:22px;display:grid;gap:17px}
 .field{display:grid;gap:8px}.field label,.field-title{font-size:12px;font-weight:900;letter-spacing:.6px;text-transform:uppercase}
@@ -56,19 +56,19 @@ footer{background:#080808;color:#aaa;padding:24px 0;font-size:12px}.foot{display
 <div class="shirt-stage">
 <svg class="shirt" viewBox="0 0 420 430" role="img" aria-label="Prévia ilustrativa de camiseta tradicional">
 <path id="shirtBody" class="shirt-fill" d="M132 45 L166 27 Q210 65 254 27 L288 45 L380 116 L334 181 L292 150 L292 395 L128 395 L128 150 L86 181 L40 116 Z" fill="#171717" stroke="#777" stroke-width="2" stroke-linejoin="round"/>
-<path d="M166 27 Q210 89 254 27" fill="none" stroke="#888" stroke-width="5"/>
-<path d="M128 150 L128 395 M292 150 L292 395" stroke="#ffffff" opacity=".12" stroke-width="2"/>
+<path id="shirtCollar" d="M166 27 Q210 89 254 27" fill="none" stroke="#888" stroke-width="5"/>
+<path id="shirtSeams" d="M128 150 L128 395 M292 150 L292 395" stroke="#ffffff" opacity=".12" stroke-width="2"/>
 <g id="printLayer" class="print-layer">
 <text id="previewText" class="print-text" x="210" y="200" font-size="28" fill="#fff">YZY</text>
 <image id="uploadedArt" x="150" y="150" width="120" height="120" preserveAspectRatio="xMidYMid meet" style="display:none"/>
-</g></svg>
+</g><g id="drawingLayer"></g></svg>
 </div>
 <div class="tabs"><button class="active" id="frontBtn" type="button">Frente</button><button id="backBtn" type="button">Costas</button></div>
 <p class="hint">A visualização mostra uma representação simples da camiseta. Cores e posicionamento finais serão validados pela YZY antes da produção.</p>
 </div>
 
 <div class="controls">
-<div class="field"><span class="field-title">1. Modelo</span><select id="model"><option>Camiseta tradicional</option></select></div>
+<div class="field"><span class="field-title">1. Modelo</span><select id="model"><option value="Camiseta tradicional">Camiseta tradicional</option><option value="Regata">Regata</option></select><span class="hint">Escolha o formato da peça para visualizar sua personalização.</span></div>
 <div class="field"><span class="field-title">2. Cor da camiseta</span>
 <div class="swatches">
 <button class="swatch active" type="button" data-color="#171717" data-name="Preta" aria-label="Preta" style="background:#171717"></button>
@@ -95,7 +95,8 @@ footer{background:#080808;color:#aaa;padding:24px 0;font-size:12px}.foot{display
 <div class="field"><label for="imageX">Posição horizontal da imagem</label><input id="imageX" type="range" min="80" max="300" value="150"><span class="hint">Mova a imagem para a esquerda ou direita.</span></div>
 <div class="field"><label for="imageY">Posição vertical da imagem</label><input id="imageY" type="range" min="70" max="340" value="150"><span class="hint">Mova a imagem para cima ou para baixo.</span></div>
 <div class="field"><label for="imageSize">Tamanho da imagem</label><input id="imageSize" type="range" min="30" max="220" value="120"><span class="hint" id="imageSizeLabel">Tamanho: 120 px. A imagem mantém suas proporções.</span></div>
-<div class="field"><span class="field-title">6. Tamanho e quantidade</span><div class="inline"><select id="size"><option value="">Selecione o tamanho</option><option>PP</option><option>P</option><option>M</option><option>G</option><option>GG</option><option>EXG</option></select><input id="qty" type="number" min="1" max="100" value="1" aria-label="Quantidade"></div></div>
+<div class="field"><span class="field-title">6. Desenho livre — caneta/lápis</span><button class="btn light" type="button" id="drawToggle">Ativar desenho</button><div class="draw-controls"><input id="drawColor" type="color" value="#ffffff" aria-label="Cor do desenho" style="height:44px;padding:4px"><span class="hint">Escolha a cor do traço.</span></div><span class="hint">Espessura do traço</span><div class="draw-thickness"><button type="button" data-thickness="2">Fina</button><button class="active" type="button" data-thickness="5">Média</button><button type="button" data-thickness="9">Grossa</button><button type="button" data-thickness="15">Extra</button></div><button class="btn light" type="button" id="clearDrawing">Apagar desenhos</button><span class="hint" id="drawStatus">Ative o desenho e arraste o mouse ou o dedo sobre a camiseta.</span></div>
+<div class="field"><span class="field-title">7. Tamanho e quantidade</span><div class="inline"><select id="size"><option value="">Selecione o tamanho</option><option>PP</option><option>P</option><option>M</option><option>G</option><option>GG</option><option>EXG</option></select><input id="qty" type="number" min="1" max="100" value="1" aria-label="Quantidade"></div></div>
 <div class="field"><button class="btn light" type="button" id="downloadPreviewBtn">Baixar prévia da camiseta em PNG</button><span class="hint">Gera uma imagem em alta resolução do lado que estiver selecionado na prévia (frente ou costas).</span></div>
 <div class="field"><button class="btn" type="button" id="orderBtn">Gerar imagem e enviar pedido pelo WhatsApp</button><span class="hint" id="status" aria-live="polite">A imagem PNG será baixada no seu computador. Depois, anexe esse arquivo à conversa do WhatsApp para a equipe YZY visualizar sua criação.</span></div>
 </div></div></div></section>
@@ -113,7 +114,8 @@ footer{background:#080808;color:#aaa;padding:24px 0;font-size:12px}.foot{display
 const shirtBody=document.getElementById('shirtBody'), colorName=document.getElementById('colorName');
 const previewText=document.getElementById('previewText'), uploadedArt=document.getElementById('uploadedArt');
 const shirtSvg=document.querySelector('.shirt');
-let selectedColor='Preta', selectedHex='#171717', selectedSide='Frente', selectedArt='YZY', uploadedName='';
+let selectedColor='Preta', selectedHex='#171717', selectedSide='Frente', selectedArt='YZY', uploadedName='', selectedModel='Camiseta tradicional';
+let drawingEnabled=false, drawingThickness=5, drawingColor='#ffffff', drawingPath=null, drawingData=[];
 let textX=210, textY=200, textFill='#ffffff', textFontSize=22;
 let imageX=150, imageY=150, imageSize=120;
 
@@ -132,6 +134,18 @@ document.querySelectorAll('.swatch').forEach(btn=>btn.addEventListener('click',(
 document.getElementById('shirtColor').addEventListener('input',e=>{
  document.querySelectorAll('.swatch').forEach(b=>b.classList.remove('active'));
  setShirtColor(e.target.value,'Personalizada ('+e.target.value.toUpperCase()+')');
+});
+
+const traditionalShape='M132 45 L166 27 Q210 65 254 27 L288 45 L380 116 L334 181 L292 150 L292 395 L128 395 L128 150 L86 181 L40 116 Z';
+const tankShape='M145 35 L177 35 Q180 78 210 82 Q240 78 243 35 L275 35 L300 125 Q282 140 282 160 L282 395 L138 395 L138 160 Q138 140 120 125 Z';
+document.getElementById('model').addEventListener('change',e=>{
+ selectedModel=e.target.value;
+ const isTank=selectedModel==='Regata';
+ shirtBody.setAttribute('d',isTank?tankShape:traditionalShape);
+ document.getElementById('shirtCollar').setAttribute('d',isTank?'M178 35 Q181 76 210 76 Q239 76 242 35':'M166 27 Q210 89 254 27');
+ document.getElementById('shirtCollar').setAttribute('stroke-width',isTank?'4':'5');
+ document.getElementById('shirtSeams').setAttribute('d',isTank?'M138 160 L138 395 M282 160 L282 395':'M128 150 L128 395 M292 150 L292 395');
+ shirtSvg.setAttribute('aria-label','Prévia ilustrativa de '+selectedModel.toLowerCase());
 });
 
 function updateImagePosition(){
@@ -163,8 +177,7 @@ document.querySelectorAll('.art').forEach(btn=>{
   btn.classList.add('active');
   selectedArt=btn.dataset.art;
   previewText.textContent=selectedArt==='CUSTOM'?'CUSTOM':selectedArt;
-  uploadedArt.style.display='none';
-  uploadedName='';
+  // Mantém a imagem enviada: texto/arte e imagem podem aparecer juntos.
  });
 });
 
@@ -229,8 +242,8 @@ function updateTextPosition(){
  wrapPreviewText(document.getElementById('customText').value);
 }
 document.getElementById('customText').addEventListener('input',e=>{
+ // Atualiza o texto sem ocultar a imagem enviada.
  wrapPreviewText(e.target.value);
- if(e.target.value.trim())uploadedArt.style.display='none';
 });
 document.getElementById('textColor').addEventListener('input',e=>{
  textFill=e.target.value;previewText.setAttribute('fill',textFill);
@@ -254,6 +267,7 @@ function svgPointFromEvent(e){
 }
 let draggingText=false,draggingImage=false;
 previewText.addEventListener('pointerdown',e=>{
+ if(drawingEnabled)return;
  draggingText=true;previewText.setPointerCapture(e.pointerId);e.preventDefault();
 });
 previewText.addEventListener('pointermove',e=>{
@@ -267,7 +281,7 @@ previewText.addEventListener('pointerup',()=>{draggingText=false;});
 previewText.addEventListener('pointercancel',()=>{draggingText=false;});
 
 uploadedArt.addEventListener('pointerdown',e=>{
- if(uploadedArt.style.display==='none')return;
+ if(drawingEnabled||uploadedArt.style.display==='none')return;
  draggingImage=true;uploadedArt.setPointerCapture(e.pointerId);e.preventDefault();
 });
 uploadedArt.addEventListener('pointermove',e=>{
@@ -290,12 +304,53 @@ document.getElementById('imageUpload').addEventListener('change',e=>{
   imageX=150;imageY=selectedSide==='Frente'?150:80;imageSize=120;
   updateImagePosition();
   uploadedArt.style.display='block';
-  previewText.replaceChildren();
+  // Não apaga o texto: os dois elementos permanecem na camiseta.
   uploadedName=file.name;
   document.getElementById('status').textContent='Imagem carregada na prévia. Use os controles ou arraste a imagem para ajustar posição e tamanho. Lembre-se de anexar o arquivo na conversa do WhatsApp.';
  };
  reader.readAsDataURL(file);
 });
+
+// Ferramenta de desenho livre sobre a camiseta.
+const drawingLayer=document.getElementById('drawingLayer');
+function renderDrawing(){
+ drawingLayer.replaceChildren();
+ drawingData.forEach(item=>{
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+  path.setAttribute('d',item.d);path.setAttribute('stroke',item.color);path.setAttribute('stroke-width',item.width);
+  path.setAttribute('fill','none');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');
+  drawingLayer.appendChild(path);
+ });
+}
+function setDrawingMode(enabled){
+ drawingEnabled=enabled;
+ document.getElementById('drawToggle').textContent=enabled?'Desativar desenho':'Ativar desenho';
+ document.getElementById('drawToggle').classList.toggle('dark',enabled);
+ document.getElementById('drawStatus').textContent=enabled?'Modo desenho ativo: arraste sobre a peça para desenhar.':'Modo desenho desativado.';
+ shirtSvg.style.cursor=enabled?'crosshair':'default';
+}
+document.getElementById('drawToggle').addEventListener('click',()=>setDrawingMode(!drawingEnabled));
+document.getElementById('drawColor').addEventListener('input',e=>{drawingColor=e.target.value;});
+document.querySelectorAll('[data-thickness]').forEach(button=>button.addEventListener('click',()=>{
+ drawingThickness=Number(button.dataset.thickness);
+ document.querySelectorAll('[data-thickness]').forEach(b=>b.classList.toggle('active',b===button));
+}));
+document.getElementById('clearDrawing').addEventListener('click',()=>{drawingData=[];renderDrawing();});
+let drawingNow=false;
+shirtSvg.addEventListener('pointerdown',e=>{
+ if(!drawingEnabled)return;
+ drawingNow=true;shirtSvg.setPointerCapture(e.pointerId);e.preventDefault();
+ const pt=svgPointFromEvent(e);
+ drawingData.push({d:`M ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`,color:drawingColor,width:drawingThickness});
+ renderDrawing();
+});
+shirtSvg.addEventListener('pointermove',e=>{
+ if(!drawingEnabled||!drawingNow)return;
+ const pt=svgPointFromEvent(e);const item=drawingData[drawingData.length-1];
+ item.d+=` L ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`;renderDrawing();
+});
+function stopDrawing(){drawingNow=false;}
+shirtSvg.addEventListener('pointerup',stopDrawing);shirtSvg.addEventListener('pointercancel',stopDrawing);
 
 // Exporta a prévia SVG atual para um arquivo PNG em alta resolução.
 async function exportShirtPNG(){
@@ -364,7 +419,7 @@ document.getElementById('orderBtn').addEventListener('click',async()=>{
  try{pngFilename=await exportShirtPNG();}catch(error){if(whatsappWindow)whatsappWindow.close();console.error(error);document.getElementById('status').textContent='Não foi possível gerar a imagem. Tente novamente.';alert(error.message||'Erro ao gerar o PNG.');return;}
  const text=[
   'Olá, YZY! Quero solicitar uma encomenda de camiseta personalizada.',
-  'Modelo: Camiseta tradicional',
+  'Modelo: '+selectedModel,
   'Cor: '+selectedColor,
   'Visualização: '+selectedSide,
   'Estampa/modelo: '+selectedArt,
@@ -373,6 +428,7 @@ document.getElementById('orderBtn').addEventListener('click',async()=>{
   'Tamanho das letras: '+textFontSize+' px (com ajuste automático para caber na área)',
   'Imagem/arquivo de prévia: '+pngFilename+' (anexar esta imagem no WhatsApp)',
   'Imagem própria adicionada ao editor: '+(uploadedName||'Não'),
+  'Desenhos livres: '+(drawingData.length?'Sim ('+drawingData.length+' traço(s))':'Não'),
   'Posição da imagem: X '+Math.round(imageX)+' / Y '+Math.round(imageY),
   'Tamanho da imagem: '+Math.round(imageSize)+' px',
   'Tamanho: '+size,
