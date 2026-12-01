@@ -96,7 +96,8 @@ footer{background:#080808;color:#aaa;padding:24px 0;font-size:12px}.foot{display
 <div class="field"><label for="imageY">Posição vertical da imagem</label><input id="imageY" type="range" min="70" max="340" value="150"><span class="hint">Mova a imagem para cima ou para baixo.</span></div>
 <div class="field"><label for="imageSize">Tamanho da imagem</label><input id="imageSize" type="range" min="30" max="220" value="120"><span class="hint" id="imageSizeLabel">Tamanho: 120 px. A imagem mantém suas proporções.</span></div>
 <div class="field"><span class="field-title">6. Tamanho e quantidade</span><div class="inline"><select id="size"><option value="">Selecione o tamanho</option><option>PP</option><option>P</option><option>M</option><option>G</option><option>GG</option><option>EXG</option></select><input id="qty" type="number" min="1" max="100" value="1" aria-label="Quantidade"></div></div>
-<div class="field"><button class="btn" type="button" id="orderBtn">Enviar pedido pelo WhatsApp</button><span class="hint" id="status" aria-live="polite">O pedido será enviado para a equipe YZY conferir disponibilidade, valores e arte.</span></div>
+<div class="field"><button class="btn light" type="button" id="downloadPreviewBtn">Baixar prévia da camiseta em PNG</button><span class="hint">Gera uma imagem em alta resolução do lado que estiver selecionado na prévia (frente ou costas).</span></div>
+<div class="field"><button class="btn" type="button" id="orderBtn">Gerar imagem e enviar pedido pelo WhatsApp</button><span class="hint" id="status" aria-live="polite">A imagem PNG será baixada no seu computador. Depois, anexe esse arquivo à conversa do WhatsApp para a equipe YZY visualizar sua criação.</span></div>
 </div></div></div></section>
 
 <section id="como-funciona"><div class="wrap"><div class="section-head"><div class="kicker">Simples assim</div><h2>Da ideia à encomenda</h2></div>
@@ -296,10 +297,71 @@ document.getElementById('imageUpload').addEventListener('change',e=>{
  reader.readAsDataURL(file);
 });
 
-document.getElementById('orderBtn').addEventListener('click',()=>{
+// Exporta a prévia SVG atual para um arquivo PNG em alta resolução.
+async function exportShirtPNG(){
+ const clone=shirtSvg.cloneNode(true);
+ clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
+ clone.setAttribute('xmlns:xlink','http://www.w3.org/1999/xlink');
+ clone.setAttribute('width','1200');
+ clone.setAttribute('height','1228');
+ // Incorpora os estilos calculados para que o PNG fique igual à prévia do editor.
+ const styleProps=['fill','fill-opacity','stroke','stroke-width','stroke-linecap','stroke-linejoin','opacity','display','visibility','font-family','font-size','font-weight','font-style','text-anchor','dominant-baseline','letter-spacing','paint-order'];
+ const originals=[shirtSvg,...shirtSvg.querySelectorAll('*')];
+ const copies=[clone,...clone.querySelectorAll('*')];
+ originals.forEach((node,index)=>{
+  const computed=getComputedStyle(node);
+  const declarations=styleProps.map(prop=>prop+':'+computed.getPropertyValue(prop)).join(';');
+  copies[index].setAttribute('style',(copies[index].getAttribute('style')||'')+';'+declarations);
+ });
+ const svgText=new XMLSerializer().serializeToString(clone);
+ const svgBlob=new Blob([svgText],{type:'image/svg+xml;charset=utf-8'});
+ const objectUrl=URL.createObjectURL(svgBlob);
+ try{
+  const img=new Image();
+  await new Promise((resolve,reject)=>{
+   img.onload=resolve;
+   img.onerror=()=>reject(new Error('Não foi possível preparar a imagem da camiseta.'));
+   img.src=objectUrl;
+  });
+  const canvas=document.createElement('canvas');
+  canvas.width=1200;canvas.height=1228;
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.drawImage(img,0,0,canvas.width,canvas.height);
+  const pngBlob=await new Promise((resolve,reject)=>{
+   canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('Não foi possível gerar o arquivo PNG.')),'image/png');
+  });
+  const pngUrl=URL.createObjectURL(pngBlob);
+  const link=document.createElement('a');
+  link.href=pngUrl;
+  link.download='YZY-camiseta-'+(selectedSide==='Frente'?'frente':'costas')+'.png';
+  document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(pngUrl),1500);
+  return link.download;
+ }finally{
+  URL.revokeObjectURL(objectUrl);
+ }
+}
+
+document.getElementById('downloadPreviewBtn').addEventListener('click',async()=>{
+ const status=document.getElementById('status');
+ status.textContent='Gerando a imagem PNG da camiseta...';
+ try{
+  const filename=await exportShirtPNG();
+  status.textContent='Imagem gerada e baixada: '+filename+'. Você já pode anexá-la à conversa do WhatsApp.';
+ }catch(error){
+  console.error(error);status.textContent='Não foi possível gerar o PNG. Tente novamente.';alert(error.message||'Erro ao gerar a imagem.');
+ }
+});
+
+document.getElementById('orderBtn').addEventListener('click',async()=>{
  const size=document.getElementById('size').value,qty=document.getElementById('qty').value;
  if(!size){alert('Selecione o tamanho da camiseta.');document.getElementById('size').focus();return;}
  if(!qty||Number(qty)<1||Number(qty)>100){alert('Informe uma quantidade entre 1 e 100.');return;}
+ const whatsappWindow=window.open('about:blank','_blank');
+ document.getElementById('status').textContent='Gerando o PNG da camiseta e preparando seu pedido...';
+ let pngFilename='YZY-camiseta-'+(selectedSide==='Frente'?'frente':'costas')+'.png';
+ try{pngFilename=await exportShirtPNG();}catch(error){if(whatsappWindow)whatsappWindow.close();console.error(error);document.getElementById('status').textContent='Não foi possível gerar a imagem. Tente novamente.';alert(error.message||'Erro ao gerar o PNG.');return;}
  const text=[
   'Olá, YZY! Quero solicitar uma encomenda de camiseta personalizada.',
   'Modelo: Camiseta tradicional',
@@ -309,7 +371,8 @@ document.getElementById('orderBtn').addEventListener('click',()=>{
   'Texto personalizado: '+(document.getElementById('customText').value.trim()||'Não informado'),
   'Cor das letras: '+textFill,
   'Tamanho das letras: '+textFontSize+' px (com ajuste automático para caber na área)',
-  'Imagem enviada: '+(uploadedName||'Não'),
+  'Imagem/arquivo de prévia: '+pngFilename+' (anexar esta imagem no WhatsApp)',
+  'Imagem própria adicionada ao editor: '+(uploadedName||'Não'),
   'Posição da imagem: X '+Math.round(imageX)+' / Y '+Math.round(imageY),
   'Tamanho da imagem: '+Math.round(imageSize)+' px',
   'Tamanho: '+size,
@@ -318,8 +381,8 @@ document.getElementById('orderBtn').addEventListener('click',()=>{
   'Podem confirmar valores, disponibilidade e os próximos passos?'
  ].join('\n');
  const url='https://wa.me/5584987136992?text='+encodeURIComponent(text);
- window.open(url,'_blank','noopener');
- document.getElementById('status').textContent='Conversa preparada. Se enviou uma imagem, anexe o arquivo manualmente no WhatsApp.';
+ if(whatsappWindow){whatsappWindow.location.href=url;}else{window.location.href=url;}
+ document.getElementById('status').textContent='PNG baixado: '+pngFilename+'. No WhatsApp, anexe esse arquivo à conversa antes de enviar o pedido.';
 });
 updateTextPosition();
 updateImagePosition();

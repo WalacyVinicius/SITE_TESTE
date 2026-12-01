@@ -1,20 +1,11 @@
-# YZY — Personalizador de camisetas
+# Atualização do personalizador YZY
 
-Site estático da YZY para personalização de camisetas e envio de encomendas pelo WhatsApp.
+## Nova função: imagem PNG da camiseta
+- O botão **Baixar prévia da camiseta em PNG** exporta o lado atualmente selecionado (frente ou costas) em 1200 × 1228 px, com fundo transparente.
+- O botão **Gerar imagem e enviar pedido pelo WhatsApp** gera e baixa o PNG e abre o WhatsApp com o resumo do pedido.
+- O cliente precisa anexar manualmente o arquivo PNG baixado à conversa do WhatsApp antes de enviar. Sites estáticos não conseguem anexar arquivos automaticamente a uma mensagem `wa.me`.
 
 ## Publicar no GitHub Pages
-
-1. Crie um repositório no GitHub.
-2. Envie os arquivos `index.html` e `README.md` para a raiz do repositório.
-3. Abra **Settings → Pages**.
-4. Em **Build and deployment**, selecione **Deploy from a branch**.
-5. Escolha a branch `main` e a pasta `/ (root)`, depois clique em **Save**.
-6. Aguarde a publicação e abra o endereço informado pelo GitHub Pages.
-
-## Observações
-
-- O arquivo principal já está nomeado `index.html`, como o GitHub Pages espera.
-- O editor funciona no navegador, sem instalação de dependências.
-- Os pedidos são preparados para envio ao WhatsApp da YZY: https://wa.me/5584987136992
-- Imagens escolhidas pelo cliente aparecem na prévia local. Para enviá-las à loja, o cliente precisa anexar o arquivo manualmente na conversa do WhatsApp.
-- Esta versão é um site estático: não possui banco de dados, painel administrativo nem armazenamento permanente dos pedidos ou imagens.
+1. Substitua o `index.html` atual pelo arquivo deste pacote.
+2. Faça o commit das alterações no GitHub.
+3. Aguarde a publicação do GitHub Pages.
