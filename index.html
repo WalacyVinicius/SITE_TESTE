@@ -20,7 +20,7 @@ section{padding:72px 0}.section-head{margin-bottom:26px}.section-head h2{font-si
 .preview-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:12px;font-weight:800}
 .shirt-stage{min-height:380px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .shirt{width:min(100%,410px);height:auto;filter:drop-shadow(0 12px 12px #0002)}
-.shirt-fill{transition:fill .15s}.print-layer{pointer-events:none}#previewText{pointer-events:all;cursor:move;touch-action:none;user-select:none}
+.shirt-fill{transition:fill .15s}.print-layer{pointer-events:none}#previewText{pointer-events:all;cursor:move;touch-action:none;user-select:none}#uploadedArt{pointer-events:all;cursor:move;touch-action:none}
 .print-text{font-family:Arial,sans-serif;font-weight:900;text-anchor:middle;dominant-baseline:middle}
 .controls{background:#fff;border-radius:12px;padding:22px;display:grid;gap:17px}
 .field{display:grid;gap:8px}.field label,.field-title{font-size:12px;font-weight:900;letter-spacing:.6px;text-transform:uppercase}
@@ -75,7 +75,12 @@ footer{background:#080808;color:#aaa;padding:24px 0;font-size:12px}.foot{display
 <button class="swatch" type="button" data-color="#f5f5f5" data-name="Branca" aria-label="Branca" style="background:#f5f5f5"></button>
 <button class="swatch" type="button" data-color="#d71920" data-name="Vermelha" aria-label="Vermelha" style="background:#d71920"></button>
 <button class="swatch" type="button" data-color="#253b63" data-name="Azul-marinho" aria-label="Azul marinho" style="background:#253b63"></button>
-</div><span class="hint" id="colorName">Cor selecionada: Preta</span></div>
+</div>
+<div class="inline" style="grid-template-columns:64px 1fr">
+<input id="shirtColor" type="color" value="#171717" aria-label="Escolher outra cor para a camiseta" style="height:44px;padding:4px">
+<span class="hint">Ou escolha uma cor personalizada para a camiseta.</span>
+</div>
+<span class="hint" id="colorName">Cor selecionada: Preta</span></div>
 <div class="field"><span class="field-title">3. Estampa</span><div class="art-grid">
 <button class="art active" type="button" data-art="YZY">YZY</button>
 <button class="art" type="button" data-art="ORIGINAL">ORIGINAL</button>
@@ -87,6 +92,9 @@ footer{background:#080808;color:#aaa;padding:24px 0;font-size:12px}.foot{display
 <div class="field"><label for="textX">Posição horizontal</label><input id="textX" type="range" min="145" max="275" value="210"><span class="hint">Deslize para mover o texto para a esquerda ou direita.</span></div>
 <div class="field"><label for="textY">Posição vertical</label><input id="textY" type="range" min="110" max="330" value="200"><span class="hint">Deslize para mover o texto para cima ou para baixo.</span></div>
 <div class="field"><label for="imageUpload">5. Envie sua própria imagem ou estampa</label><div class="upload"><input id="imageUpload" type="file" accept="image/png,image/jpeg,image/webp"><p class="hint">Formatos aceitos: PNG, JPG ou WEBP. Envie imagens que você tenha direito de utilizar. O arquivo será anexado à conversa do WhatsApp somente se você o enviar manualmente.</p></div></div>
+<div class="field"><label for="imageX">Posição horizontal da imagem</label><input id="imageX" type="range" min="80" max="300" value="150"><span class="hint">Mova a imagem para a esquerda ou direita.</span></div>
+<div class="field"><label for="imageY">Posição vertical da imagem</label><input id="imageY" type="range" min="70" max="340" value="150"><span class="hint">Mova a imagem para cima ou para baixo.</span></div>
+<div class="field"><label for="imageSize">Tamanho da imagem</label><input id="imageSize" type="range" min="30" max="220" value="120"><span class="hint" id="imageSizeLabel">Tamanho: 120 px. A imagem mantém suas proporções.</span></div>
 <div class="field"><span class="field-title">6. Tamanho e quantidade</span><div class="inline"><select id="size"><option value="">Selecione o tamanho</option><option>PP</option><option>P</option><option>M</option><option>G</option><option>GG</option><option>EXG</option></select><input id="qty" type="number" min="1" max="100" value="1" aria-label="Quantidade"></div></div>
 <div class="field"><button class="btn" type="button" id="orderBtn">Enviar pedido pelo WhatsApp</button><span class="hint" id="status" aria-live="polite">O pedido será enviado para a equipe YZY conferir disponibilidade, valores e arte.</span></div>
 </div></div></div></section>
@@ -103,70 +111,115 @@ footer{background:#080808;color:#aaa;padding:24px 0;font-size:12px}.foot{display
 <script>
 const shirtBody=document.getElementById('shirtBody'), colorName=document.getElementById('colorName');
 const previewText=document.getElementById('previewText'), uploadedArt=document.getElementById('uploadedArt');
+const shirtSvg=document.querySelector('.shirt');
 let selectedColor='Preta', selectedHex='#171717', selectedSide='Frente', selectedArt='YZY', uploadedName='';
-document.querySelectorAll('.swatch').forEach(btn=>btn.addEventListener('click',()=>{
- document.querySelectorAll('.swatch').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
- selectedColor=btn.dataset.name;selectedHex=btn.dataset.color;shirtBody.setAttribute('fill',selectedHex);
+let textX=210, textY=200, textFill='#ffffff', textFontSize=22;
+let imageX=150, imageY=150, imageSize=120;
+
+function setShirtColor(hex, name){
+ selectedHex=hex;
+ shirtBody.setAttribute('fill',hex);
+ document.getElementById('shirtColor').value=hex;
+ selectedColor=name || ('Personalizada ('+hex.toUpperCase()+')');
  colorName.textContent='Cor selecionada: '+selectedColor;
+}
+document.querySelectorAll('.swatch').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('.swatch').forEach(b=>b.classList.remove('active'));
+ btn.classList.add('active');
+ setShirtColor(btn.dataset.color,btn.dataset.name);
 }));
-function setSide(side){selectedSide=side;document.getElementById('sideLabel').textContent=side.toUpperCase();
- document.getElementById('frontBtn').classList.toggle('active',side==='Frente');document.getElementById('backBtn').classList.toggle('active',side==='Costas');
- textY=side==='Frente'?200:125;updateTextPosition();uploadedArt.setAttribute('y',side==='Frente'?'150':'80');}
+document.getElementById('shirtColor').addEventListener('input',e=>{
+ document.querySelectorAll('.swatch').forEach(b=>b.classList.remove('active'));
+ setShirtColor(e.target.value,'Personalizada ('+e.target.value.toUpperCase()+')');
+});
+
+function updateImagePosition(){
+ uploadedArt.setAttribute('x',imageX);
+ uploadedArt.setAttribute('y',imageY);
+ uploadedArt.setAttribute('width',imageSize);
+ uploadedArt.setAttribute('height',imageSize);
+ document.getElementById('imageX').value=Math.round(imageX);
+ document.getElementById('imageY').value=Math.round(imageY);
+ document.getElementById('imageSize').value=Math.round(imageSize);
+ document.getElementById('imageSizeLabel').textContent='Tamanho: '+Math.round(imageSize)+' px. A imagem mantém suas proporções.';
+}
+function setSide(side){
+ selectedSide=side;
+ document.getElementById('sideLabel').textContent=side.toUpperCase();
+ document.getElementById('frontBtn').classList.toggle('active',side==='Frente');
+ document.getElementById('backBtn').classList.toggle('active',side==='Costas');
+ textY=side==='Frente'?200:125;
+ imageY=side==='Frente'?150:80;
+ updateTextPosition();
+ updateImagePosition();
+}
 document.getElementById('frontBtn').addEventListener('click',()=>setSide('Frente'));
 document.getElementById('backBtn').addEventListener('click',()=>setSide('Costas'));
-document.querySelectorAll('.art').forEach(btn=>{if(btn.dataset.art)btn.addEventListener('click',()=>{
- document.querySelectorAll('.art[data-art]').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
- selectedArt=btn.dataset.art;previewText.textContent=selectedArt==='CUSTOM'?'CUSTOM':selectedArt;
- uploadedArt.style.display='none';uploadedName='';
-});});
-let textX=210, textY=200, textFill='#ffffff', textFontSize=22;
+
+document.querySelectorAll('.art').forEach(btn=>{
+ if(btn.dataset.art)btn.addEventListener('click',()=>{
+  document.querySelectorAll('.art[data-art]').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  selectedArt=btn.dataset.art;
+  previewText.textContent=selectedArt==='CUSTOM'?'CUSTOM':selectedArt;
+  uploadedArt.style.display='none';
+  uploadedName='';
+ });
+});
+
 function wrapPreviewText(raw){
  const paragraphs=(raw||'').replace(/\r/g,'').split('\n');
  previewText.replaceChildren();
  previewText.setAttribute('fill',textFill);
- if(!(raw||'').trim()){previewText.textContent=selectedArt;previewText.setAttribute('font-size',textFontSize);return;}
+ if(!(raw||'').trim()){
+  previewText.textContent=selectedArt;
+  previewText.setAttribute('font-size',textFontSize);
+  previewText.setAttribute('x',textX);
+  previewText.setAttribute('y',textY);
+  return;
+ }
  const ns='http://www.w3.org/2000/svg';
- const maxWidth=132, maxHeight=150, minFontSize=10, lineGap=1.22;
- // Mede cada linha usando a fonte real do SVG.
+ const maxWidth=132,maxHeight=150,minFontSize=10,lineGap=1.22;
  function measure(value,size){
-   const probe=document.createElementNS(ns,'text');
-   probe.setAttribute('class','print-text');probe.setAttribute('font-size',size);
-   probe.setAttribute('x',textX);probe.textContent=value;previewText.appendChild(probe);
-   const width=probe.getComputedTextLength();probe.remove();return width;
+  const probe=document.createElementNS(ns,'text');
+  probe.setAttribute('class','print-text');probe.setAttribute('font-size',size);
+  probe.setAttribute('x',textX);probe.textContent=value;previewText.appendChild(probe);
+  const width=probe.getComputedTextLength();probe.remove();return width;
  }
- // Mantém as quebras manuais (Enter) e acrescenta quebras automáticas nas linhas longas.
  function buildLines(size){
-   const lines=[];
-   for(const paragraph of paragraphs){
-     const words=paragraph.trim().split(/\s+/).filter(Boolean);
-     if(!words.length){lines.push('');continue;}
-     let line='';
-     for(const word of words){
-       const candidate=line?line+' '+word:word;
-       if(measure(candidate,size)<=maxWidth){line=candidate;continue;}
-       if(line){lines.push(line);line='';}
-       let fragment='';
-       for(const char of Array.from(word)){
-         const test=fragment+char;
-         if(fragment && measure(test,size)>maxWidth){lines.push(fragment);fragment=char;}
-         else fragment=test;
-       }
-       line=fragment;
-     }
-     if(line)lines.push(line);
+  const lines=[];
+  for(const paragraph of paragraphs){
+   const words=paragraph.trim().split(/\s+/).filter(Boolean);
+   if(!words.length){lines.push('');continue;}
+   let line='';
+   for(const word of words){
+    const candidate=line?line+' '+word:word;
+    if(measure(candidate,size)<=maxWidth){line=candidate;continue;}
+    if(line){lines.push(line);line='';}
+    let fragment='';
+    for(const char of Array.from(word)){
+     const test=fragment+char;
+     if(fragment&&measure(test,size)>maxWidth){lines.push(fragment);fragment=char;}
+     else fragment=test;
+    }
+    line=fragment;
    }
-   return lines;
+   if(line)lines.push(line);
+  }
+  return lines;
  }
- let fontSize=textFontSize, lines=buildLines(fontSize);
- while(fontSize>minFontSize && (lines.length-1)*fontSize*lineGap>maxHeight){fontSize=Math.max(minFontSize,fontSize-1);lines=buildLines(fontSize);}
- const lineHeight=fontSize*lineGap, totalHeight=(lines.length-1)*lineHeight;
+ let fontSize=textFontSize,lines=buildLines(fontSize);
+ while(fontSize>minFontSize&&(lines.length-1)*fontSize*lineGap>maxHeight){
+  fontSize=Math.max(minFontSize,fontSize-1);lines=buildLines(fontSize);
+ }
+ const lineHeight=fontSize*lineGap,totalHeight=(lines.length-1)*lineHeight;
  previewText.setAttribute('font-size',fontSize);
  previewText.setAttribute('y',textY-totalHeight/2);
  lines.forEach((line,index)=>{
-   const span=document.createElementNS(ns,'tspan');
-   span.setAttribute('x',textX);span.setAttribute('dy',index===0?'0':String(lineHeight));
-   span.setAttribute('font-size',fontSize);span.textContent=line || ' ';
-   previewText.appendChild(span);
+  const span=document.createElementNS(ns,'tspan');
+  span.setAttribute('x',textX);span.setAttribute('dy',index===0?'0':String(lineHeight));
+  span.setAttribute('font-size',fontSize);span.textContent=line||' ';
+  previewText.appendChild(span);
  });
 }
 function updateTextPosition(){
@@ -176,58 +229,99 @@ function updateTextPosition(){
 }
 document.getElementById('customText').addEventListener('input',e=>{
  wrapPreviewText(e.target.value);
- if(e.target.value.trim()) {uploadedArt.style.display='none';}
+ if(e.target.value.trim())uploadedArt.style.display='none';
 });
 document.getElementById('textColor').addEventListener('input',e=>{
  textFill=e.target.value;previewText.setAttribute('fill',textFill);
 });
 document.getElementById('fontSize').addEventListener('input',e=>{
- textFontSize=Number(e.target.value);document.getElementById('fontSizeLabel').textContent='Tamanho: '+textFontSize+' px. O texto também será reduzido automaticamente se precisar caber na área.';
+ textFontSize=Number(e.target.value);
+ document.getElementById('fontSizeLabel').textContent='Tamanho: '+textFontSize+' px. O texto também será reduzido automaticamente se precisar caber na área.';
  wrapPreviewText(document.getElementById('customText').value);
 });
 document.getElementById('textX').addEventListener('input',e=>{textX=Number(e.target.value);updateTextPosition();});
 document.getElementById('textY').addEventListener('input',e=>{textY=Number(e.target.value);updateTextPosition();});
-// Também permite arrastar diretamente as letras na prévia da camiseta.
-const shirtSvg=document.querySelector('.shirt');
-let draggingText=false;
-previewText.addEventListener('pointerdown',e=>{draggingText=true;previewText.setPointerCapture(e.pointerId);e.preventDefault();});
+
+document.getElementById('imageX').addEventListener('input',e=>{imageX=Number(e.target.value);updateImagePosition();});
+document.getElementById('imageY').addEventListener('input',e=>{imageY=Number(e.target.value);updateImagePosition();});
+document.getElementById('imageSize').addEventListener('input',e=>{imageSize=Number(e.target.value);updateImagePosition();});
+
+// Arraste o texto ou a imagem diretamente na prévia (mouse ou toque).
+function svgPointFromEvent(e){
+ const pt=shirtSvg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
+ return pt.matrixTransform(shirtSvg.getScreenCTM().inverse());
+}
+let draggingText=false,draggingImage=false;
+previewText.addEventListener('pointerdown',e=>{
+ draggingText=true;previewText.setPointerCapture(e.pointerId);e.preventDefault();
+});
 previewText.addEventListener('pointermove',e=>{
  if(!draggingText)return;
- const pt=shirtSvg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
- const cursor=pt.matrixTransform(shirtSvg.getScreenCTM().inverse());
- textX=Math.max(145,Math.min(275,cursor.x));textY=Math.max(110,Math.min(330,cursor.y));
+ const cursor=svgPointFromEvent(e);
+ textX=Math.max(145,Math.min(275,cursor.x));
+ textY=Math.max(110,Math.min(330,cursor.y));
  updateTextPosition();
 });
 previewText.addEventListener('pointerup',()=>{draggingText=false;});
 previewText.addEventListener('pointercancel',()=>{draggingText=false;});
+
+uploadedArt.addEventListener('pointerdown',e=>{
+ if(uploadedArt.style.display==='none')return;
+ draggingImage=true;uploadedArt.setPointerCapture(e.pointerId);e.preventDefault();
+});
+uploadedArt.addEventListener('pointermove',e=>{
+ if(!draggingImage)return;
+ const cursor=svgPointFromEvent(e);
+ imageX=Math.max(40,Math.min(380-imageSize,cursor.x-imageSize/2));
+ imageY=Math.max(35,Math.min(395-imageSize,cursor.y-imageSize/2));
+ updateImagePosition();
+});
+uploadedArt.addEventListener('pointerup',()=>{draggingImage=false;});
+uploadedArt.addEventListener('pointercancel',()=>{draggingImage=false;});
+
 document.getElementById('imageUpload').addEventListener('change',e=>{
  const file=e.target.files&&e.target.files[0];if(!file)return;
  if(!file.type.startsWith('image/')){alert('Selecione um arquivo de imagem.');e.target.value='';return;}
  if(file.size>8*1024*1024){alert('A imagem deve ter até 8 MB.');e.target.value='';return;}
- const reader=new FileReader();reader.onload=()=>{uploadedArt.setAttribute('href',reader.result);uploadedArt.style.display='block';previewText.replaceChildren();uploadedName=file.name;document.getElementById('status').textContent='Imagem carregada na prévia. Lembre-se de anexar o arquivo na conversa do WhatsApp.';};reader.readAsDataURL(file);
+ const reader=new FileReader();
+ reader.onload=()=>{
+  uploadedArt.setAttribute('href',reader.result);
+  imageX=150;imageY=selectedSide==='Frente'?150:80;imageSize=120;
+  updateImagePosition();
+  uploadedArt.style.display='block';
+  previewText.replaceChildren();
+  uploadedName=file.name;
+  document.getElementById('status').textContent='Imagem carregada na prévia. Use os controles ou arraste a imagem para ajustar posição e tamanho. Lembre-se de anexar o arquivo na conversa do WhatsApp.';
+ };
+ reader.readAsDataURL(file);
 });
+
 document.getElementById('orderBtn').addEventListener('click',()=>{
  const size=document.getElementById('size').value,qty=document.getElementById('qty').value;
  if(!size){alert('Selecione o tamanho da camiseta.');document.getElementById('size').focus();return;}
  if(!qty||Number(qty)<1||Number(qty)>100){alert('Informe uma quantidade entre 1 e 100.');return;}
  const text=[
- 'Olá, YZY! Quero solicitar uma encomenda de camiseta personalizada.',
- 'Modelo: Camiseta tradicional',
- 'Cor: '+selectedColor,
- 'Visualização: '+selectedSide,
- 'Estampa/modelo: '+selectedArt,
- 'Texto personalizado: '+(document.getElementById('customText').value.trim()||'Não informado'),
- 'Cor das letras: '+textFill,
- 'Tamanho das letras: '+textFontSize+' px (com ajuste automático para caber na área)',
- 'Imagem enviada: '+(uploadedName||'Não'),
- 'Tamanho: '+size,
- 'Quantidade: '+qty,
- '',
- 'Podem confirmar valores, disponibilidade e os próximos passos?'
+  'Olá, YZY! Quero solicitar uma encomenda de camiseta personalizada.',
+  'Modelo: Camiseta tradicional',
+  'Cor: '+selectedColor,
+  'Visualização: '+selectedSide,
+  'Estampa/modelo: '+selectedArt,
+  'Texto personalizado: '+(document.getElementById('customText').value.trim()||'Não informado'),
+  'Cor das letras: '+textFill,
+  'Tamanho das letras: '+textFontSize+' px (com ajuste automático para caber na área)',
+  'Imagem enviada: '+(uploadedName||'Não'),
+  'Posição da imagem: X '+Math.round(imageX)+' / Y '+Math.round(imageY),
+  'Tamanho da imagem: '+Math.round(imageSize)+' px',
+  'Tamanho: '+size,
+  'Quantidade: '+qty,
+  '',
+  'Podem confirmar valores, disponibilidade e os próximos passos?'
  ].join('\n');
  const url='https://wa.me/5584987136992?text='+encodeURIComponent(text);
  window.open(url,'_blank','noopener');
  document.getElementById('status').textContent='Conversa preparada. Se enviou uma imagem, anexe o arquivo manualmente no WhatsApp.';
 });
+updateTextPosition();
+updateImagePosition();
 </script>
 </body></html>
